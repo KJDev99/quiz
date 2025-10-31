@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manga English Quiz</title>
+    <style>
+        :root {
+            --primary: #ff6b6b;
+            --secondary: #4ecdc4;
+            --dark: #292f36;
+            --light: #f7fff7;
+            --accent: #ffd166;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .manga-header {
+            background-color: var(--dark);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .manga-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 0 #000;
+            position: relative;
+            z-index: 2;
+        }
+
+        .manga-header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 2;
+        }
+
+        .manga-decoration {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" opacity="0.1"><path d="M30,20 Q50,5 70,20 T100,30 T80,50 T90,80 T50,90 T10,80 T20,50 T0,30 Z" fill="white"/></svg>');
+            background-size: 200px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .word-list {
+            margin: 20px 0;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 2px solid var(--dark);
+            border-radius: 10px;
+            padding: 10px;
+        }
+
+        .word-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            border-bottom: 1px dashed #ccc;
+            background-color: white;
+            transition: all 0.3s;
+        }
+
+        .word-item:hover {
+            background-color: #f0f0f0;
+            transform: translateX(5px);
+        }
+
+        .word-item:last-child {
+            border-bottom: none;
+        }
+
+        .word-pair {
+            display: flex;
+            gap: 20px;
+        }
+
+        .american {
+            color: #e63946;
+            font-weight: bold;
+        }
+
+        .british {
+            color: #1d3557;
+            font-weight: bold;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 10px 5px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .quiz-container {
+            text-align: center;
+        }
+
+        .quiz-word {
+            font-size: 2.5rem;
+            margin: 30px 0;
+            padding: 20px;
+            background-color: var(--light);
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border: 3px solid var(--dark);
+        }
+
+        .options {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .option-btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px;
+            font-size: 1.2rem;
+        }
+
+        .feedback {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            display: none;
+        }
+
+        .correct {
+            background-color: #a8e6cf;
+            color: #1b5e20;
+            border: 2px solid #4caf50;
+        }
+
+        .incorrect {
+            background-color: #ffccbc;
+            color: #b71c1c;
+            border: 2px solid #f44336;
+        }
+
+        .progress {
+            margin: 20px 0;
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--secondary);
+            width: 0%;
+            transition: width 0.5s;
+        }
+
+        .timer {
+            font-size: 1.5rem;
+            margin: 20px 0;
+            font-weight: bold;
+            color: var(--dark);
+        }
+
+        .results {
+            text-align: center;
+        }
+
+        .results h2 {
+            margin-bottom: 20px;
+            color: var(--dark);
+        }
+
+        .results-stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            padding: 20px;
+            border-radius: 10px;
+            background-color: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin: 10px;
+            min-width: 150px;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .stat.correct .stat-value {
+            color: #4caf50;
+        }
+
+        .stat.incorrect .stat-value {
+            color: #f44336;
+        }
+
+        .stat.time .stat-value {
+            color: var(--secondary);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            animation: popIn 0.5s;
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .add-word-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+
+        .form-group label {
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: var(--dark);
+        }
+
+        input[type="text"] {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--secondary);
+            outline: none;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .manga-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .quiz-word {
+                font-size: 1.8rem;
+            }
+
+            .options {
+                flex-direction: column;
+            }
+
+            .option-btn {
+                min-width: 100%;
+            }
+
+            .results-stats {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="manga-header">
+            <div class="manga-decoration"></div>
+            <h1>Manga English Quiz</h1>
+            <p>Test your knowledge of American vs. British English!</p>
+        </div>
+
+        <div class="content">
+            <!-- Word List Screen -->
+            <div id="word-list-screen" class="screen active">
+                <h2>Vocabulary List</h2>
+                <p>Add words to your quiz or start with the default list</p>
+
+                <div class="word-list" id="word-list-container">
+                    <!-- Words will be added here dynamically -->
+                </div>
+
+                <div class="action-buttons">
+                    <button id="add-word-btn" class="btn btn-primary">Add New Word</button>
+                    <button id="start-quiz-btn" class="btn btn-secondary">Start Quiz</button>
+                </div>
+            </div>
+
+            <!-- Quiz Screen -->
+            <div id="quiz-screen" class="screen">
+                <div class="quiz-container">
+                    <h2>Is this American or British English?</h2>
+                    <div class="timer" id="timer">Time: 0s</div>
+                    <div class="progress">
+                        <div class="progress-bar" id="progress-bar"></div>
+                    </div>
+                    <div class="quiz-word" id="current-word">Word</div>
+
+                    <div class="options">
+                        <button class="btn btn-primary option-btn" id="american-btn">American</button>
+                        <button class="btn btn-secondary option-btn" id="british-btn">British</button>
+                    </div>
+
+                    <div class="feedback" id="feedback"></div>
+
+                    <button class="btn" id="next-btn" style="display: none;">Next Word</button>
+                </div>
+            </div>
+
+            <!-- Results Screen -->
+            <div id="results-screen" class="screen">
+                <div class="results">
+                    <h2>Quiz Complete!</h2>
+                    <p>You've finished all the words in your vocabulary list.</p>
+
+                    <div class="results-stats">
+                        <div class="stat correct">
+                            <div>Correct Answers</div>
+                            <div class="stat-value" id="correct-count">0</div>
+                        </div>
+                        <div class="stat incorrect">
+                            <div>Incorrect Answers</div>
+                            <div class="stat-value" id="incorrect-count">0</div>
+                        </div>
+                        <div class="stat time">
+                            <div>Time Taken</div>
+                            <div class="stat-value" id="time-taken">0s</div>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button id="restart-quiz-btn" class="btn btn-primary">Restart Quiz</button>
+                        <button id="back-to-list-btn" class="btn btn-secondary">Back to Word List</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Word Modal -->
+    <div id="add-word-modal" class="modal">
+        <div class="modal-content">
+            <h2>Add New Word</h2>
+            <form class="add-word-form" id="add-word-form">
+                <div class="form-group">
+                    <label for="american-word">American English:</label>
+                    <input type="text" id="american-word" placeholder="e.g., trunk" required>
+                </div>
+                <div class="form-group">
+                    <label for="british-word">British English:</label>
+                    <input type="text" id="british-word" placeholder="e.g., boot" required>
+                </div>
+                <div class="action-buttons">
+                    <button type="button" id="cancel-add-btn" class="btn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Word</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Default vocabulary list
+        let vocabulary = [
+            { american: "apartment, flat studio", british: "flat" },
+            { american: "cotton candy", british: "candy floss" },
+            { american: "trunk", british: "boot" },
+            { american: "flashlight", british: "torch" },
+            { american: "cookie", british: "biscuit" },
+            { american: "French fries", british: "chips" },
+            { american: "potato chips", british: "crisps" },
+            { american: "trailer", british: "caravan" },
+            { american: "mail", british: "post" },
+            { american: "diaper", british: "nappy" },
+            { american: "oatmeal", british: "porridge" },
+            { american: "garbage", british: "rubbish" },
+            { american: "green thumb", british: "green fingers" },
+            { american: "parking lot", british: "car park" },
+            { american: "pants", british: "trousers" },
+            { american: "candy", british: "sweets" },
+            { american: "elevator", british: "lift" },
+            { american: "vacation", british: "holiday" },
+            { american: "windshield", british: "windscreen" },
+            { american: "gas gasoline", british: "petrol" },
+            { american: "eggplant", british: "aubergine" },
+            { american: "sweater", british: "jumper" },
+            { american: "fetus", british: "foetus" },
+            { american: "encyclopedia", british: "encyclopaedia" },
+            { american: "leukemia", british: "leukaemia" },
+            { american: "meter", british: "metre" },
+
+            { american: "apologize", british: "apologise" },
+            { american: "fantasize", british: "fantasise" },
+            { american: "idolize", british: "idolise" },
+            { american: "realize", british: "realise" },
+            { american: "traveler", british: "traveller" },
+            { american: "canceled", british: "cancelled" },
+            { american: "fulfill", british: "fulfil" },
+            { american: "instill", british: "instil" },
+            { american: "enroll", british: "enrol" },
+            { american: "paralyse", british: "paralysed" },
+            { american: "realize", british: "realise" },
+            { american: "specialize", british: "specialise" },
+            { american: "organize", british: "organise" },
+            { american: "recognize", british: "recognise" },
+            { american: "prioritize", british: "prioritise" },
+            { american: "analyze", british: "analyse" },
+            { american: "summarize", british: "summarise" },
+
+
+        ];
+
+        // Quiz state variables
+        let currentWordIndex = 0;
+        let correctAnswers = 0;
+        let incorrectAnswers = 0;
+        let quizWords = [];
+        let startTime;
+        let timerInterval;
+
+        // DOM elements
+        const wordListScreen = document.getElementById('word-list-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        const wordListContainer = document.getElementById('word-list-container');
+        const addWordBtn = document.getElementById('add-word-btn');
+        const startQuizBtn = document.getElementById('start-quiz-btn');
+        const addWordModal = document.getElementById('add-word-modal');
+        const addWordForm = document.getElementById('add-word-form');
+        const cancelAddBtn = document.getElementById('cancel-add-btn');
+        const americanWordInput = document.getElementById('american-word');
+        const britishWordInput = document.getElementById('british-word');
+        const currentWordElement = document.getElementById('current-word');
+        const americanBtn = document.getElementById('american-btn');
+        const britishBtn = document.getElementById('british-btn');
+        const feedbackElement = document.getElementById('feedback');
+        const nextBtn = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const timerElement = document.getElementById('timer');
+        const correctCountElement = document.getElementById('correct-count');
+        const incorrectCountElement = document.getElementById('incorrect-count');
+        const timeTakenElement = document.getElementById('time-taken');
+        const restartQuizBtn = document.getElementById('restart-quiz-btn');
+        const backToListBtn = document.getElementById('back-to-list-btn');
+
+        // Initialize the app
+        function init() {
+            renderWordList();
+            setupEventListeners();
+        }
+
+        // Render the word list
+        function renderWordList() {
+            wordListContainer.innerHTML = '';
+
+            vocabulary.forEach((word, index) => {
+                const wordItem = document.createElement('div');
+                wordItem.className = 'word-item';
+                wordItem.innerHTML = `
+                    <div class="word-pair">
+                        <span class="american">${word.american}</span>
+                        <span>→</span>
+                        <span class="british">${word.british}</span>
+                    </div>
+                    <button class="btn" onclick="removeWord(${index})">Remove</button>
+                `;
+                wordListContainer.appendChild(wordItem);
+            });
+        }
+
+        // Set up event listeners
+        function setupEventListeners() {
+            addWordBtn.addEventListener('click', () => {
+                addWordModal.style.display = 'flex';
+                americanWordInput.value = '';
+                britishWordInput.value = '';
+                americanWordInput.focus();
+            });
+
+            cancelAddBtn.addEventListener('click', () => {
+                addWordModal.style.display = 'none';
+            });
+
+            addWordForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const americanWord = americanWordInput.value.trim();
+                const britishWord = britishWordInput.value.trim();
+
+                if (americanWord && britishWord) {
+                    vocabulary.push({ american: americanWord, british: britishWord });
+                    renderWordList();
+                    addWordModal.style.display = 'none';
+                }
+            });
+
+            startQuizBtn.addEventListener('click', startQuiz);
+
+            americanBtn.addEventListener('click', () => checkAnswer('american'));
+            britishBtn.addEventListener('click', () => checkAnswer('british'));
+
+            nextBtn.addEventListener('click', nextWord);
+
+            restartQuizBtn.addEventListener('click', startQuiz);
+            backToListBtn.addEventListener('click', () => {
+                showScreen(wordListScreen);
+            });
+        }
+
+        // Remove a word from the vocabulary list
+        function removeWord(index) {
+            vocabulary.splice(index, 1);
+            renderWordList();
+        }
+
+        // Start the quiz
+        function startQuiz() {
+            if (vocabulary.length === 0) {
+                alert('Please add at least one word pair to start the quiz.');
+                return;
+            }
+
+            // Reset quiz state
+            currentWordIndex = 0;
+            correctAnswers = 0;
+            incorrectAnswers = 0;
+            quizWords = [...vocabulary];
+            shuffleArray(quizWords);
+
+            // Start timer
+            startTime = new Date();
+            clearInterval(timerInterval);
+            timerInterval = setInterval(updateTimer, 1000);
+
+            // Show quiz screen
+            showScreen(quizScreen);
+
+            // Display first word
+            displayCurrentWord();
+        }
+
+        // Display the current word
+        function displayCurrentWord() {
+            const currentWord = quizWords[currentWordIndex];
+            const isAmerican = Math.random() > 0.5;
+            currentWordElement.textContent = isAmerican ? currentWord.american : currentWord.british;
+            currentWordElement.dataset.type = isAmerican ? 'american' : 'british';
+            currentWordElement.dataset.original = isAmerican ? currentWord.british : currentWord.american;
+
+            // Reset UI
+            feedbackElement.style.display = 'none';
+            nextBtn.style.display = 'none';
+            americanBtn.disabled = false;
+            britishBtn.disabled = false;
+
+            // Update progress
+            progressBar.style.width = `${(currentWordIndex / quizWords.length) * 100}%`;
+        }
+
+        // Check the user's answer
+        function checkAnswer(selectedType) {
+            const currentWord = quizWords[currentWordIndex];
+            const correctType = currentWordElement.dataset.type;
+
+            // Disable buttons
+            americanBtn.disabled = true;
+            britishBtn.disabled = true;
+
+            // Show feedback
+            feedbackElement.style.display = 'block';
+
+            if (selectedType === correctType) {
+                // Correct answer
+                feedbackElement.textContent = `Correct! ${currentWordElement.textContent} is ${correctType} English.`;
+                feedbackElement.className = 'feedback correct';
+                correctAnswers++;
+
+                // Remove word from quiz (won't appear again)
+                quizWords.splice(currentWordIndex, 1);
+            } else {
+                // Incorrect answer
+                const oppositeType = correctType === 'american' ? 'british' : 'american';
+                const oppositeWord = correctType === 'american' ? currentWord.british : currentWord.american;
+                feedbackElement.textContent = `Incorrect! ${currentWordElement.textContent} is ${correctType} English (${oppositeType}: ${oppositeWord}).`;
+                feedbackElement.className = 'feedback incorrect';
+                incorrectAnswers++;
+
+                // Keep word in quiz (will appear again)
+                currentWordIndex++;
+                if (currentWordIndex >= quizWords.length) {
+                    currentWordIndex = 0;
+                }
+            }
+
+            // Show next button
+            nextBtn.style.display = 'block';
+        }
+
+        // Move to the next word
+        function nextWord() {
+            // Check if quiz is complete
+            if (quizWords.length === 0) {
+                finishQuiz();
+                return;
+            }
+
+            // Move to next word
+            if (currentWordIndex >= quizWords.length) {
+                currentWordIndex = 0;
+            }
+
+            displayCurrentWord();
+        }
+
+        // Finish the quiz
+        function finishQuiz() {
+            clearInterval(timerInterval);
+
+            // Calculate time taken
+            const endTime = new Date();
+            const timeTaken = Math.floor((endTime - startTime) / 1000);
+
+            // Update results
+            correctCountElement.textContent = correctAnswers;
+            incorrectCountElement.textContent = incorrectAnswers;
+            timeTakenElement.textContent = `${timeTaken}s`;
+
+            // Show results screen
+            showScreen(resultsScreen);
+        }
+
+        // Update the timer
+        function updateTimer() {
+            const currentTime = new Date();
+            const elapsedSeconds = Math.floor((currentTime - startTime) / 1000);
+            timerElement.textContent = `Time: ${elapsedSeconds}s`;
+        }
+
+        // Show a specific screen
+        function showScreen(screen) {
+            wordListScreen.classList.remove('active');
+            quizScreen.classList.remove('active');
+            resultsScreen.classList.remove('active');
+
+            screen.classList.add('active');
+        }
+
+        // Shuffle array (Fisher-Yates algorithm)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Initialize the app when the page loads
+        window.onload = init;
+    </script>
+</body>
+
+</html>
